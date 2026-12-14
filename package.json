@@ -1,6 +1,6 @@
 {
   "name": "@very12345/dsh-bash-windows",
-  "version": "0.2.6",
+  "version": "0.2.7",
   "description": "One-click Git Bash replacement for PowerShell across the four built-in DSH modes on Windows",
   "type": "module",
   "license": "MIT",
@@ -44,22 +44,22 @@
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": "^4.0.4",
-    "@deepseek-ai/dsh-bash-local": "^0.2.0-rc.1 || 0.3.0-rc.1",
-    "@deepseek-ai/dsh-shell": "^0.2.0-rc.1 || 0.3.0-rc.1",
-    "@deepseek-ai/dsh-subprocess": "^0.2.0-rc.1 || 0.3.0-rc.1",
-    "@deepseek-ai/dsh-timeout": "^0.2.0-rc.1 || 0.3.0-rc.1",
+    "@deepseek-ai/dsh-bash-local": "^0.2.0-rc.1 || ^0.3.0-rc.2",
+    "@deepseek-ai/dsh-shell": "^0.2.0-rc.1 || ^0.3.0-rc.2",
+    "@deepseek-ai/dsh-subprocess": "^0.2.0-rc.1 || ^0.3.0-rc.2",
+    "@deepseek-ai/dsh-timeout": "^0.2.0-rc.1 || ^0.3.0-rc.2",
     "@deepseek-ai/schemastery": "^3.18.4",
-    "@deepseek-ai/dsh-agent": "^0.2.0-rc.2 || 0.3.0-rc.1",
-    "@deepseek-ai/dsh-agent-preset-registry": "^0.2.0-rc.2 || 0.3.0-rc.1",
-    "@deepseek-ai/dsh-tools": "^0.2.0-rc.2 || 0.3.0-rc.1",
-    "@deepseek-ai/dsh-tool-bash": "^0.2.0-rc.2 || 0.3.0-rc.1",
-    "@deepseek-ai/dsh-tool-bash-persistent": "^0.2.0-rc.2 || 0.3.0-rc.1",
-    "@deepseek-ai/dsh-terminal": "^0.2.0-rc.2 || 0.3.0-rc.1",
-    "@deepseek-ai/dsh-terminal-bash": "^0.2.0-rc.2 || 0.3.0-rc.1",
-    "@deepseek-ai/dsh-settings": "^0.2.0-rc.2 || 0.3.0-rc.1",
-    "@deepseek-ai/dsh-scope": "^0.2.0-rc.2 || 0.3.0-rc.1",
-    "@deepseek-ai/dsh-system-prompt": "^0.2.0-rc.2 || 0.3.0-rc.1",
-    "@deepseek-ai/dsh-shell-env": "^0.2.0-rc.2 || 0.3.0-rc.1"
+    "@deepseek-ai/dsh-agent": "^0.2.0-rc.1 || ^0.3.0-rc.2",
+    "@deepseek-ai/dsh-agent-preset-registry": "^0.2.0-rc.1 || ^0.3.0-rc.2",
+    "@deepseek-ai/dsh-tools": "^0.2.0-rc.1 || ^0.3.0-rc.2",
+    "@deepseek-ai/dsh-tool-bash": "^0.2.0-rc.1 || ^0.3.0-rc.2",
+    "@deepseek-ai/dsh-tool-bash-persistent": "^0.2.0-rc.1 || ^0.3.0-rc.2",
+    "@deepseek-ai/dsh-terminal": "^0.2.0-rc.1 || ^0.3.0-rc.2",
+    "@deepseek-ai/dsh-terminal-bash": "^0.2.0-rc.1 || ^0.3.0-rc.2",
+    "@deepseek-ai/dsh-settings": "^0.2.0-rc.1 || ^0.3.0-rc.2",
+    "@deepseek-ai/dsh-scope": "^0.2.0-rc.1 || ^0.3.0-rc.2",
+    "@deepseek-ai/dsh-system-prompt": "^0.2.0-rc.1 || ^0.3.0-rc.2",
+    "@deepseek-ai/dsh-shell-env": "^0.2.0-rc.1 || ^0.3.0-rc.2"
   },
   "peerDependenciesMeta": {
     "@deepseek-ai/cordis": {
@@ -118,7 +118,8 @@
     "test": "node --test \"test/*.test.js\""
   },
   "engines": {
-    "node": ">=22.0.0"
+    "node": ">=22.0.0",
+    "dsh": "^0.2.0-rc.1 || ^0.3.0-rc.2"
   },
   "files": [
     "src",
