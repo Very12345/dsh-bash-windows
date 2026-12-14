@@ -22,16 +22,23 @@ test('all four built-in modes swap only pwsh and restore it when disabled', asyn
   const { cordis, scope, tools, subprocess, env, self, prompt } = modules;
   const root = new cordis.Context();
   root.provide('ptcRuntime', { language: 'python' });
+  root.provide('workingDirectory', { ensure: async agent => agent.session.header.cwd });
   const agents = new Map();
   root.provide('agents', { get: (id) => agents.get(id) });
+  root.provide('sessionProjections', { register: () => () => {}, stateOf: () => undefined });
   const systemPrompt = root.plugin(prompt.default ?? prompt.SystemPrompt);
   await systemPrompt.await();
   root.provide('sandboxPolicy', { defaultMode: 'danger-full-access', resolve: () => ({ mode: 'danger-full-access', workspaceRoot: process.cwd() }) });
-  root.provide('sessionProjections', { register: () => () => {}, stateOf: () => undefined });
+
   const runtime = root.plugin(tools.ToolRuntime ?? tools.default);
   const substrate = root.plugin(subprocess.default ?? subprocess.LocalSubprocessRuntime);
   const shellEnv = root.plugin(env);
   await Promise.all([runtime, substrate, shellEnv]);
+  const service = root.get('tools');
+  const modern = typeof service.setRoot === 'function';
+  if (modern) await root.plugin(await import('@deepseek-ai/dsh-tool-registry-native')).await();
+  const registered = modern ? service.registrations : service;
+  const names = agent => (modern ? registered.getAll(agent) : service.schemas(agent)).map(s => s.name).sort();
   const scopes = [], records = [];
   t.after(async () => { for (const record of records) await record.dispose(); for (const item of scopes.reverse()) await item.dispose(); await shellEnv.dispose(); await substrate.dispose(); await runtime.dispose(); await systemPrompt.dispose(); });
   for (const preset of ['standard', 'ptc', 'minimal', 'cordis']) {
@@ -41,27 +48,30 @@ test('all four built-in modes swap only pwsh and restore it when disabled', asyn
     scope.bindScopeParent(agent, baseKey);
     const native = tools.defineTool({ name: 'pwsh', description: 'Original PowerShell', parameters: {}, output: { schema: { type: 'string' }, render: (_args, value) => [{ type: 'text', text: value }] }, execute: async () => 'pwsh' });
     base.ctx.get('tools').register(native);
-    if (preset === 'ptc') base.ctx.get('tools').presentAs('ptc');
+    if (preset === 'ptc') {
+      if (modern) await base.ctx.plugin(await import('@deepseek-ai/dsh-tool-registry-ptc')).await();
+      else base.ctx.get('tools').presentAs('ptc');
+    }
     if (preset !== 'minimal') base.ctx.get('tools').register(tools.defineTool({ name: 'read_file', description: 'Read', parameters: {}, output: { schema: { type: 'string' }, render: (_args, value) => [{ type: 'text', text: value }] }, execute: async () => 'read' }));
     const session = { id: preset, header: { cwd: process.cwd() }, append() {} };
     Object.assign(agent, { ctx: own.ctx, session });
     agents.set(preset, agent);
     const record = await self.createShellOverride(agent, preset);
     records.push(record);
-    const before = root.get('tools').schemas(agent).map((s) => s.name).sort();
+    const before = names(agent);
     record.setEnabled(true);
-    const after = root.get('tools').schemas(agent).map((s) => s.name).sort();
+    const after = names(agent);
     assert.deepEqual(after, before.map((name) => name === 'pwsh' ? 'bash' : name).sort(), preset);
-    assert.equal(root.get('tools').get('pwsh', agent), undefined);
-    const bash = root.get('tools').get('bash', agent);
+    assert.equal(registered.get('pwsh', agent), undefined);
+    const bash = registered.get('bash', agent);
     assert.ok(bash);
     assert.match(bash.description,/Git for Windows Bash/);
     assert.match(bash.description,/MSYS2_ARG_CONV_EXCL/);
     assert.match(bash.description,/PowerShell's pipeline object/);
     if (preset === 'ptc') {
-      assert.deepEqual(root.get('tools').wireSchemas(agent).schemas.map((s) => s.name), ['run_code']);
-      assert.ok(root.get('tools').sdkSchemas(agent).some((s) => s.name === 'bash'));
-      assert.ok(!root.get('tools').sdkSchemas(agent).some((s) => s.name === 'pwsh'));
+      assert.deepEqual((modern ? service.getAll(agent) : service.wireSchemas(agent).schemas).map(s => s.name), ['run_code']);
+      assert.ok((modern ? registered.getAll(agent) : service.sdkSchemas(agent)).some((s) => s.name === 'bash'));
+      assert.ok(!(modern ? registered.getAll(agent) : service.sdkSchemas(agent)).some((s) => s.name === 'pwsh'));
     }
     const exec = { agent, signal: new AbortController().signal, cwd: process.cwd(), callId: 'test-call' };
     const result = await bash.execute({ command: 'printf git_bash_switch_ok', description: 'Verify the selected shell' }, exec);
@@ -72,8 +82,8 @@ test('all four built-in modes swap only pwsh and restore it when disabled', asyn
       assert.match(retained, /retained/, 'minimal keeps its shell state');
     }
     record.setEnabled(false);
-    assert.deepEqual(root.get('tools').schemas(agent).map((s) => s.name).sort(), before, preset + ' restore');
-    assert.equal(root.get('tools').get('pwsh', agent), native);
+    assert.deepEqual(names(agent), before, preset + ' restore');
+    assert.equal(registered.get('pwsh', agent), native);
   }
 });
 

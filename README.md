@@ -1,5 +1,7 @@
 # dsh-bash-windows
 
+> 0.2.6 支持 DSH 0.3.0-rc.1，保留原有 0.2 版本的兼容声明。
+
 在 DSH 设置页提供一个 Git Bash 开关。开启后，标准、Code、极简和 Cordis 四种内置模式中的 `pwsh` 工具由 `bash` 替代；关闭后恢复 PowerShell。插件不再新增独立模式。
 
 ## 安装与使用

@@ -33,7 +33,11 @@ export class GitBashSwitcher {
     let record = this.records.get(agent);
     if (!SUPPORTED_PRESETS.has(preset)) { if (record) { this.records.delete(agent); await record.dispose(); } return; }
     if (record && record.preset !== preset) { this.records.delete(agent); await record.dispose(); record = null; }
-    if (!record && this.enabled && agent.ctx.get('tools').get('pwsh', agent) === undefined) return;
+    if (!record && this.enabled) {
+      // 0.3 PTC exposes run_code at the root; inspect the registered SDK tools.
+      const tools = agent.ctx.get('tools');
+      if ((tools.registrations ?? tools).get('pwsh', agent) === undefined) return;
+    }
     if (!record && this.enabled) {
       let creating = this.creating.get(agent);
       if (!creating) {
